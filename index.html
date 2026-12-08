@@ -169,6 +169,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
   <ol>
     <li>Preço = (custo − créditos de impostos) ÷ (100% − impostos sobre a venda − despesas − margem).</li>
     <li>Transição: em 2026 valem as regras atuais; em 2027 e 2028 a CBS substitui PIS e COFINS e o IBS entra a 0,1%; de 2029 a 2032 ICMS e ISS caem 10% ao ano e o IBS sobe na mesma proporção; em 2033 resta apenas IBS e CBS.</li>
+    <li>Regras atuais (2026): o ICMS e o ISS destacados na nota são excluídos da base do PIS e da COFINS, e todos os tributos são calculados por dentro do preço. O ISS segue a decisão do STF de outubro de 2026 (Tema 118), cuja modulação ainda está pendente.</li>
     <li>Lucro Presumido: IRPJ e CSLL presumidos embutidos (2,28% para comércio e indústria, 7,68% para serviços). Lucro Real: 34% sobre o lucro, sem o adicional de 10%.</li>
     <li>Simples Nacional: usa a alíquota efetiva informada, sem alteração na transição. A opção pelo regime regular de IBS e CBS não está simulada.</li>
     <li>Não entram no cálculo: IPI, substituição tributária, benefícios fiscais e Imposto Seletivo. As alíquotas de IBS e CBS são estimativas. O resultado é uma referência e deve ser validado com o contador.</li>
@@ -197,7 +198,7 @@ function rates(i,Y){
   if(i.regime==='simples'){return{t:i.s/100,K:0,irpjLucro:false}}
   const kIcmsBase=prod?C*b*(i.icmsC/100):0;
   if(Y.mode==='atual'){
-    const pc=i.regime==='presumido'?0.65+3:1.65+7.6;
+    const pc=(i.regime==='presumido'?0.65+3:1.65+7.6)*(1-base/100);
     t=(base+pc+pres)/100;
     K=kIcmsBase;
     if(i.regime==='real')K+=(C*b-kIcmsBase)*0.0925;
