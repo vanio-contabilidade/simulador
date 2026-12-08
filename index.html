@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Precificação · Vanio Contabilidade</title>
+<meta name="claude:search" content="Simulador de precificação da Vanio Contabilidade. O cliente informa custo, regime tributário (Simples, Presumido, Real), despesas e margem e recebe o preço de venda ideal hoje e em cada ano da Reforma Tributária, de 2026 a 2033. Layout sóbrio, de documento contábil: formulário, tabelas e um gráfico de linha simples.">
+<style>
+:root{--teal:#2a6576;--teal-d:#1b4553;--grey:#b2b2b2;--ink:#1f2a30;--mut:#5f6c73;--line:#d3d9dc;--bg:#f4f5f5;--paper:#fff;--bad:#a8431b;--ok:#1f7a5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--paper);border-bottom:3px solid var(--teal)}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.tb img{height:58px;width:auto;display:block}
+.ct{font-size:13px;color:var(--mut);text-align:right;line-height:1.5}
+.ct a{color:inherit;text-decoration:none}
+</style>
+<header class="top"><div class="wrap tb">
+  <img alt="Vanio Contabilidade" src="data:image/jpeg;base64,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">
+  <div class="ct"><a href="tel:+554832543588">(48) 3254-3588</a><br>contato@vaniocontabilidade.com.br</div>
+</div></header>
+
+<main class="wrap">
+<style>
+h1{font:400 31px/1.15 Georgia,"Times New Roman",serif;color:var(--teal-d);margin:28px 0 8px}
+.lead{margin:0 0 22px;color:var(--mut);max-width:560px}
+section{background:var(--paper);border:1px solid var(--line);padding:18px 18px 20px;margin-bottom:16px}
+h2{font:400 20px/1.2 Georgia,"Times New Roman",serif;color:var(--teal-d);margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+label,.lab{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+.hint{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+input,select{width:100%;padding:10px 11px;border:1px solid #9aa5ab;border-radius:2px;background:#fff;color:var(--ink);font:inherit;margin-top:4px}
+input:focus,select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+.u{position:relative}.u input{padding-left:38px}.u i{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:14px;margin-top:2px}
+.u.p input{padding-left:11px;padding-right:30px}.u.p i{left:auto;right:11px}
+.opts{display:flex;flex-wrap:wrap;margin:4px 0 16px}
+.opts button{flex:1 1 auto;border:1px solid #9aa5ab;background:#fff;color:var(--ink);font:inherit;font-size:15px;padding:9px 12px;margin:0 -1px -1px 0;cursor:pointer;border-radius:0}
+.opts button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.hide{display:none!important}
+details summary{cursor:pointer;font:400 20px/1.2 Georgia,serif;color:var(--teal-d)}
+details[open] summary{margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+</style>
+<h1>Simulador de precificação</h1>
+<p class="lead">Informe os dados do seu produto ou serviço e veja o preço de venda que mantém a sua margem, hoje e em cada ano da transição da Reforma Tributária.</p>
+
+<section>
+  <h2>1. Dados da empresa</h2>
+  <span class="lab">Regime tributário</span>
+  <div class="opts" data-for="regime"><button data-v="simples">Simples Nacional</button><button data-v="presumido">Lucro Presumido</button><button data-v="real">Lucro Real</button></div>
+  <span class="lab">Atividade</span>
+  <div class="opts" data-for="ativ"><button data-v="produto">Comércio ou indústria</button><button data-v="servico">Serviço</button></div>
+  <select id="regime" class="hide"><option value="simples">s</option><option value="presumido" selected>p</option><option value="real">r</option></select>
+  <select id="ativ" class="hide"><option value="produto" selected>p</option><option value="servico">s</option></select>
+  <div class="grid">
+    <label>Custo unitário<span class="hint">Valor pago ao fornecedor ou custo de produção</span>
+      <div class="u"><i>R$</i><input id="custo" type="number" inputmode="decimal" step="0.01" value="100"></div></label>
+    <label>Margem líquida desejada<span class="hint">Lucro que sobra depois de todos os impostos</span>
+      <div class="u p"><input id="marg" type="number" inputmode="decimal" step="0.1" value="10"><i>%</i></div></label>
+    <label>Despesas variáveis<span class="hint">Comissão, frete, taxa de cartão (% do preço)</span>
+      <div class="u p"><input id="varp" type="number" inputmode="decimal" step="0.1" value="5"><i>%</i></div></label>
+    <label>Despesas fixas rateadas<span class="hint">Aluguel, folha, administrativo (% do preço)</span>
+      <div class="u p"><input id="fixp" type="number" inputmode="decimal" step="0.1" value="10"><i>%</i></div></label>
+    <label class="full">Preço praticado hoje (opcional)<span class="hint">Se informado, a tabela mostra a margem que o seu preço atual daria em cada ano</span>
+      <div class="u"><i>R$</i><input id="p0" type="number" inputmode="decimal" step="0.01" placeholder="ex.: 165"></div></label>
+  </div>
+</section>
+
+<section>
+  <details>
+    <summary>Alíquotas e premissas</summary>
+    <div class="grid">
+      <label id="lSimples" class="hide">Alíquota efetiva do Simples<span class="hint">Consta no extrato do PGDAS-D</span><div class="u p"><input id="s" type="number" step="0.01" value="8"><i>%</i></div></label>
+      <label id="lIcms">ICMS sobre a venda<div class="u p"><input id="icms" type="number" step="0.01" value="17"><i>%</i></div></label>
+      <label id="lIcmsC">ICMS embutido na compra<span class="hint">Gera crédito (ex.: 12% interestadual)</span><div class="u p"><input id="icmsC" type="number" step="0.01" value="12"><i>%</i></div></label>
+      <label id="lIss" class="hide">ISS<div class="u p"><input id="iss" type="number" step="0.01" value="5"><i>%</i></div></label>
+      <label id="lCred">Parte do custo que gera crédito<span class="hint">Compras com nota fiscal</span><div class="u p"><input id="cred" type="number" step="1" value="100"><i>%</i></div></label>
+      <label>CBS, alíquota de referência<span class="hint">Estimativa; passa a valer em 2027</span><div class="u p"><input id="cbs" type="number" step="0.1" value="8.8"><i>%</i></div></label>
+      <label>IBS, alíquota de referência<span class="hint">Estimativa; substitui ICMS e ISS até 2033</span><div class="u p"><input id="ibs" type="number" step="0.1" value="17.7"><i>%</i></div></label>
+      <label class="full">Redução de alíquota do produto ou serviço
+        <select id="red"><option value="0" selected>Nenhuma (alíquota padrão)</option><option value="30">30%</option><option value="60">60% (ex.: saúde, educação, alimentos)</option><option value="100">100% (alíquota zero)</option></select></label>
+    </div>
+  </details>
+</section>
+
+<style>
+.res{border-left:5px solid var(--teal)}
+.res .k{font-size:14px;color:var(--mut)}
+.res .v{font:400 44px/1.1 Georgia,"Times New Roman",serif;color:var(--teal-d);margin:2px 0 14px;font-variant-numeric:tabular-nums}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+dt{color:var(--mut)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.ins{margin:12px 0 0;font-size:15px}
+.err{color:var(--bad);font-weight:600;margin:0}
+</style>
+<section class="res" id="res"></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12.5px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--teal)}
+tr.row{cursor:pointer}
+tr.sel td{background:#e8f0f2;font-weight:600}
+.up{color:var(--bad)}.dn{color:var(--ok)}
+.scroll{overflow-x:auto}
+.fn{font-size:13px;color:var(--mut);margin:10px 0 0}
+.chart{margin-top:18px}.chart svg{width:100%;height:auto;display:block}
+.ax{fill:var(--mut);font-size:16px;font-family:inherit}
+.vl{fill:var(--ink);font-size:17px;font-weight:600;font-family:inherit}
+.pt{cursor:pointer}
+td.bar{width:34%;padding-left:12px}td.bar i{display:block;height:10px;background:var(--teal)}
+@media (max-width:520px){table{font-size:14px}td.bar{display:none}th.bh{display:none}}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+</style>
+<section>
+  <h2>2. Preço ideal ano a ano</h2>
+  <div class="scroll"><table id="tab"></table></div>
+  <p class="fn">Toque em um ano para ver a composição do preço.</p>
+  <div class="chart" id="chart"></div>
+</section>
+
+<section>
+  <h2 id="compTitle">3. Composição do preço</h2>
+  <table id="comp"></table>
+</section>
+
+<style>
+.note{font-size:13.5px;color:var(--mut)}
+.note ol{padding-left:20px;margin:8px 0 0}.note li{margin-bottom:5px}
+.foot{font-size:13px;color:var(--mut);text-align:center;padding:6px 0 28px}
+</style>
+<section class="note">
+  <h2>Como o cálculo é feito</h2>
+  <ol>
+    <li>Preço = (custo − créditos de impostos) ÷ (100% − impostos sobre a venda − despesas − margem).</li>
+    <li>Transição: em 2026 valem as regras atuais; em 2027 e 2028 a CBS substitui PIS e COFINS e o IBS entra a 0,1%; de 2029 a 2032 ICMS e ISS caem 10% ao ano e o IBS sobe na mesma proporção; em 2033 resta apenas IBS e CBS.</li>
+    <li>Lucro Presumido: IRPJ e CSLL presumidos embutidos (2,28% para comércio e indústria, 7,68% para serviços). Lucro Real: 34% sobre o lucro, sem o adicional de 10%.</li>
+    <li>Simples Nacional: usa a alíquota efetiva informada, sem alteração na transição. A opção pelo regime regular de IBS e CBS não está simulada.</li>
+    <li>Não entram no cálculo: IPI, substituição tributária, benefícios fiscais e Imposto Seletivo. As alíquotas de IBS e CBS são estimativas. O resultado é uma referência e deve ser validado com o contador.</li>
+  </ol>
+</section>
+<div class="foot">Vanio Contabilidade · Garopaba/SC · (48) 3254-3588 · contato@vaniocontabilidade.com.br</div>
+</main>
+
+<script>
+/*CALC*/
+const YEARS=[
+ {y:2026,mode:'atual'},
+ {y:2027,mode:'ref',keep:1,ibsFix:0.1},
+ {y:2028,mode:'ref',keep:1,ibsFix:0.1},
+ {y:2029,mode:'ref',keep:0.9,share:0.1},
+ {y:2030,mode:'ref',keep:0.8,share:0.2},
+ {y:2031,mode:'ref',keep:0.7,share:0.3},
+ {y:2032,mode:'ref',keep:0.6,share:0.4},
+ {y:2033,mode:'ref',keep:0,share:1}
+];
+function rates(i,Y){
+  const prod=i.ativ==='produto', C=i.C, b=i.b/100;
+  const base=prod?i.icms:i.iss;
+  const pres=i.regime==='presumido'?(prod?2.28:7.68):0;
+  let t,K=0;
+  if(i.regime==='simples'){return{t:i.s/100,K:0,irpjLucro:false}}
+  const kIcmsBase=prod?C*b*(i.icmsC/100):0;
+  if(Y.mode==='atual'){
+    const pc=i.regime==='presumido'?0.65+3:1.65+7.6;
+    t=(base+pc+pres)/100;
+    K=kIcmsBase;
+    if(i.regime==='real')K+=(C*b-kIcmsBase)*0.0925;
+  }else{
+    const f=1-i.red/100;
+    const cbsE=i.cbs*f, ibsE=(Y.ibsFix!==undefined?Y.ibsFix:i.ibs*Y.share)*f;
+    t=(base*Y.keep+cbsE+ibsE+pres)/100;
+    K=kIcmsBase*Y.keep+C*b*(cbsE+ibsE)/100;
+  }
+  return{t,K,irpjLucro:i.regime==='real'}
+}
+function calc(i,Y){
+  const r=rates(i,Y), v=i.v/100,f=i.f/100,m=i.m/100;
+  const mm=r.irpjLucro?m/0.66:m;
+  const div=1-r.t-v-f-mm;
+  const res={t:r.t,K:r.K,div,ok:div>0.0001,real:r.irpjLucro};
+  if(res.ok){
+    const P=(i.C-r.K)/div;
+    res.P=P;res.taxLiq=r.t*P-r.K;res.irpj=r.irpjLucro?P*(mm-m):0;
+    res.var=v*P;res.fix=f*P;res.marg=m*P;
+  }
+  if(i.P0>0){
+    const pre=i.P0*(1-r.t-v-f)+r.K-i.C;
+    const net=(r.irpjLucro&&pre>0)?pre*0.66:pre;
+    res.m0=net/i.P0;
+  }
+  return res;
+}
+/*ENDCALC*/
+
+const $=id=>document.getElementById(id);
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pc=(n,d=1)=>(n*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+let selYear=2026;
+function read(){
+  const g=id=>parseFloat(String($(id).value).replace(',','.'))||0;
+  return{regime:$('regime').value,ativ:$('ativ').value,C:g('custo'),b:g('cred'),icmsC:g('icmsC'),v:g('varp'),f:g('fixp'),m:g('marg'),icms:g('icms'),iss:g('iss'),s:g('s'),cbs:g('cbs'),ibs:g('ibs'),red:g('red'),P0:g('p0')};
+}
+document.querySelectorAll('.opts').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{$(sg.dataset.for).value=b.dataset.v;render()}));
+function lineChart(out){
+  const ok=out.filter(o=>o.r.ok);
+  if(ok.length<2)return'';
+  const W=640,H=250,pl=24,pr=24,pt=36,pb=32;
+  const ps=ok.map(o=>o.r.P);let lo=Math.min(...ps),hi=Math.max(...ps);
+  if(hi-lo<0.01*hi){lo=hi*0.97;hi=hi*1.03}else{const pad=(hi-lo)*0.25;lo-=pad;hi+=pad}
+  const x=k=>pl+k*(W-pl-pr)/(out.length-1), y=p=>pt+(hi-p)/(hi-lo)*(H-pt-pb);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Preço ideal por ano">';
+  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="#9aa5ab"/>';
+  if(out[0].r.ok)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(out[0].r.P)+'" y2="'+y(out[0].r.P)+'" stroke="var(--grey)" stroke-dasharray="4 4"/>';
+  const pts=out.map((o,k)=>o.r.ok?[x(k),y(o.r.P)]:null);
+  s+='<path d="'+pts.filter(Boolean).map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="var(--teal)" stroke-width="2.5"/>';
+  out.forEach((o,k)=>{
+    if(!pts[k])return;const sel=o.Y.y===selYear;
+    s+='<g class="pt" data-y="'+o.Y.y+'"><rect x="'+(pts[k][0]-24)+'" y="0" width="48" height="'+H+'" fill="transparent"/><rect x="'+(pts[k][0]-(sel?6:4))+'" y="'+(pts[k][1]-(sel?6:4))+'" width="'+(sel?12:8)+'" height="'+(sel?12:8)+'" fill="'+(sel?'var(--teal)':'#fff')+'" stroke="var(--teal)" stroke-width="2"/>'+
+    ((sel||k===0||k===out.length-1)?'<text class="vl" x="'+(k===0?pts[k][0]-10:k===out.length-1?pts[k][0]+10:pts[k][0])+'" y="'+(pts[k][1]-14)+'" text-anchor="'+(k===0?'start':k===out.length-1?'end':'middle')+'">'+brl(o.r.P).replace('R$\u00a0','')+'</text>':'')+
+    '<text class="ax" x="'+pts[k][0]+'" y="'+(H-8)+'" text-anchor="middle"'+(sel?' style="font-weight:700;fill:var(--ink)"':'')+'>'+o.Y.y+'</text></g>';
+  });
+  return s+'</svg>';
+}
+function render(){
+  const reg=$('regime').value, prod=$('ativ').value==='produto';
+  document.querySelectorAll('.opts').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',$(sg.dataset.for).value===b.dataset.v)));
+  $('lSimples').classList.toggle('hide',reg!=='simples');
+  $('lIcms').classList.toggle('hide',reg==='simples'||!prod);
+  $('lIcmsC').classList.toggle('hide',reg==='simples'||!prod);
+  $('lIss').classList.toggle('hide',reg==='simples'||prod);
+  $('lCred').classList.toggle('hide',reg==='simples');
+  const i=read();
+  const out=YEARS.map(Y=>({Y,r:calc(i,Y)}));
+  const cur=out[0].r, last=out[7].r, sel=out.find(o=>o.Y.y===selYear);
+  if(!cur.ok){
+    $('res').innerHTML='<p class="err">Impostos, despesas e margem somam 100% ou mais do preço. Reduza a margem ou as despesas.</p>';
+  }else{
+    const dv=last.ok?last.P/cur.P-1:0;
+    let ins='';
+    if(last.ok){
+      if(i.regime==='simples')ins='No Simples Nacional o preço não muda na transição simulada. Consulte a Vanio sobre a opção pelo regime regular de IBS e CBS.';
+      else if(Math.abs(dv)<0.005)ins='Até 2033 o preço ideal praticamente não muda.';
+      else ins=dv<0?'Até 2033 o preço ideal tende a cair '+pc(-dv)+', pelo aproveitamento dos créditos de IBS e CBS.':'Até 2033 o preço ideal tende a subir '+pc(dv)+' para manter a margem.';
+    }
+    $('res').innerHTML='<div class="k">Preço de venda sugerido em 2026</div><div class="v">'+brl(cur.P)+'</div>'+
+      '<dl><div><dt>Markup sobre o custo</dt><dd>'+pc(cur.P/i.C-1,0)+'</dd></div><div><dt>Impostos sobre a venda</dt><dd>'+pc(cur.t)+'</dd></div><div><dt>Lucro líquido por unidade</dt><dd>'+brl(cur.marg)+'</dd></div>'+(last.ok?'<div><dt>Preço sugerido em 2033</dt><dd>'+brl(last.P)+'</dd></div>':'')+'</dl>'+(ins?'<p class="ins">'+ins+'</p>':'');
+  }
+  const hasP0=i.P0>0;
+  let h='<tr><th>Ano</th><th>Preço</th><th>Var.</th><th>Imposto</th>'+(hasP0?'<th>Margem</th>':'')+'</tr>';
+  out.forEach(({Y,r})=>{
+    const d=r.ok&&cur.ok?r.P/cur.P-1:null;
+    h+='<tr class="row'+(Y.y===selYear?' sel':'')+'" data-y="'+Y.y+'"><td>'+Y.y+'</td><td>'+(r.ok?brl(r.P):'—')+'</td><td class="'+(d>0.0005?'up':d<-0.0005?'dn':'')+'">'+(d===null?'—':Math.abs(d)<0.0005?'0,0%':(d>0?'+':'')+pc(d))+'</td><td>'+pc(r.t)+'</td>'+
+      (hasP0?'<td class="'+(r.m0<i.m/100-0.0005?'up':'dn')+'">'+pc(r.m0)+'</td>':'')+'</tr>';
+  });
+  $('tab').innerHTML=h;
+  $('chart').innerHTML=lineChart(out);
+  document.querySelectorAll('tr.row,.pt').forEach(el=>el.onclick=()=>{selYear=+el.dataset.y;render()});
+  $('compTitle').textContent='3. Composição do preço em '+selYear;
+  const r=sel.r;
+  if(!r.ok){$('comp').innerHTML='<tr><td class="err">Sem preço viável neste cenário.</td></tr>';return}
+  const parts=[['Custo de compra',i.C],['Impostos sobre a venda'+(r.K>0?' (já descontados '+brl(r.K)+' de créditos)':''),r.taxLiq]];
+  if(r.real)parts.push(['IRPJ e CSLL sobre o lucro',r.irpj]);
+  parts.push(['Despesas variáveis',r.var],['Despesas fixas',r.fix],['Margem líquida',r.marg]);
+  $('comp').innerHTML='<tr><th>Item</th><th>Valor</th><th>% do preço</th><th class="bh"></th></tr>'+
+    parts.map(p=>'<tr><td style="white-space:normal">'+p[0]+'</td><td>'+brl(p[1])+'</td><td>'+pc(p[1]/r.P)+'</td><td class="bar"><i style="width:'+Math.max(p[1]/r.P*100,0)+'%"></i></td></tr>').join('')+
+    '<tr class="tot"><td>Preço de venda</td><td>'+brl(r.P)+'</td><td>100,0%</td><td class="bar"></td></tr>';
+}
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render)});
+render();
+</script>
+</body>
+</html>
