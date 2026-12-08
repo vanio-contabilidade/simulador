@@ -27,7 +27,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
   <div class="ct"><a href="tel:+554832543588">(48) 3254-3588</a><br>contato@vaniocontabilidade.com.br</div>
 </div></header>
 
-<main class="wrap">
+<style>
+[hidden]{display:none!important}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:400;color:var(--mut);margin:16px 0}
+.chk input{width:auto;margin:3px 0 0}
+.btn{background:var(--teal);color:#fff;border:0;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer;border-radius:2px;width:100%}
+.btn:disabled{opacity:.6;cursor:default}
+.gerr{color:var(--bad);font-size:14px;margin:12px 0 0}
+</style>
+<div class="wrap" id="gate">
+<h1>Simulador de precificação</h1>
+<p class="lead">Para acessar o simulador, informe seu e-mail. Em seguida você calcula o preço ideal de venda do seu produto ou serviço, hoje e na transição da Reforma Tributária.</p>
+<section>
+<h2>Acesso</h2>
+<form id="gform" novalidate>
+<label for="gmail">Seu e-mail</label>
+<input id="gmail" type="email" autocomplete="email" inputmode="email" placeholder="nome@empresa.com.br" maxlength="254">
+<label class="chk"><input id="gok" type="checkbox"><span>Concordo que a Vanio Contabilidade use meu e-mail para contato sobre este simulador e assuntos fiscais. Posso pedir a exclusão a qualquer momento em contato@vaniocontabilidade.com.br.</span></label>
+<button class="btn" id="gbtn" type="submit">Acessar o simulador</button>
+<p class="gerr" id="gerr" hidden></p>
+</form>
+</section>
+<noscript><p class="gerr">Ative o JavaScript do navegador para usar o simulador.</p></noscript>
+</div>
+
+<main class="wrap" id="app" hidden>
 <style>
 h1{font:400 31px/1.15 Georgia,"Times New Roman",serif;color:var(--teal-d);margin:28px 0 8px}
 .lead{margin:0 0 22px;color:var(--mut);max-width:560px}
@@ -276,6 +300,22 @@ function render(){
     '<tr class="tot"><td>Preço de venda</td><td>'+brl(r.P)+'</td><td>100,0%</td><td class="bar"></td></tr>';
 }
 document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render)});
+const SBU='https://kxowvrvocwhrbqghejha.supabase.co/rest/v1/simulador_leads',SBK='sb_publishable_ckmbag-nptUWVsqAe85bIA_bWWc_ZFP';
+function liberar(){$('gate').hidden=true;$('app').hidden=false;render();}
+try{if(localStorage.getItem('vanio_acesso')==='1')liberar();}catch(e){}
+$('gform').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const em=$('gmail').value.trim().toLowerCase(),er=$('gerr'),bt=$('gbtn');er.hidden=true;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Informe um e-mail válido.';er.hidden=false;return}
+  if(!$('gok').checked){er.textContent='Marque a caixa de concordância para continuar.';er.hidden=false;return}
+  bt.disabled=true;bt.textContent='Enviando...';
+  try{
+    const r=await fetch(SBU,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({email:em})});
+    if(r.ok||r.status===409){try{localStorage.setItem('vanio_acesso','1')}catch(e){}liberar();return}
+    throw new Error(r.status);
+  }catch(e){er.textContent='Não foi possível registrar agora. Verifique sua conexão e tente novamente.';er.hidden=false}
+  bt.disabled=false;bt.textContent='Acessar o simulador';
+});
 render();
 </script>
 </body>
