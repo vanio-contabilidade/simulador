@@ -107,6 +107,8 @@ details[open] summary{margin-bottom:14px;padding-bottom:8px;border-bottom:1px so
       <label id="lIcmsC">ICMS embutido na compra<span class="hint">Gera crédito (ex.: 12% interestadual)</span><div class="u p"><input id="icmsC" type="number" step="0.01" value="12"><i>%</i></div></label>
       <label id="lIss" class="hide">ISS<div class="u p"><input id="iss" type="number" step="0.01" value="5"><i>%</i></div></label>
       <label id="lCred">Parte do custo que gera crédito<span class="hint">Compras com nota fiscal</span><div class="u p"><input id="cred" type="number" step="1" value="100"><i>%</i></div></label>
+      <label class="full" id="lCr">Crédito de IBS e CBS nas compras
+        <select id="cr"><option value="0" selected>Sem geração de crédito</option><option value="1">Com geração de crédito</option></select></label>
       <label>CBS, alíquota de referência<span class="hint">Estimativa; passa a valer em 2027</span><div class="u p"><input id="cbs" type="number" step="0.1" value="8.8"><i>%</i></div></label>
       <label>IBS, alíquota de referência<span class="hint">Estimativa; substitui ICMS e ISS até 2033</span><div class="u p"><input id="ibs" type="number" step="0.1" value="17.7"><i>%</i></div></label>
       <label class="full">Redução de alíquota do produto ou serviço
@@ -203,7 +205,7 @@ function rates(i,Y){
     const f=1-i.red/100;
     const cbsE=i.cbs*f, ibsE=(Y.ibsFix!==undefined?Y.ibsFix:i.ibs*Y.share)*f;
     t=(base*Y.keep+cbsE+ibsE+pres)/100;
-    K=kIcmsBase*Y.keep+C*b*(cbsE+ibsE)/100;
+    K=kIcmsBase*Y.keep+(i.cr?C*b*(cbsE+ibsE)/100:0);
   }
   return{t,K,irpjLucro:i.regime==='real'}
 }
@@ -232,7 +234,7 @@ const pc=(n,d=1)=>(n*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximu
 let selYear=2026;
 function read(){
   const g=id=>parseFloat(String($(id).value).replace(',','.'))||0;
-  return{regime:$('regime').value,ativ:$('ativ').value,C:g('custo'),b:g('cred'),icmsC:g('icmsC'),v:g('varp'),f:g('fixp'),m:g('marg'),icms:g('icms'),iss:g('iss'),s:g('s'),cbs:g('cbs'),ibs:g('ibs'),red:g('red'),P0:g('p0')};
+  return{regime:$('regime').value,ativ:$('ativ').value,C:g('custo'),b:g('cred'),icmsC:g('icmsC'),v:g('varp'),f:g('fixp'),m:g('marg'),icms:g('icms'),iss:g('iss'),s:g('s'),cbs:g('cbs'),ibs:g('ibs'),red:g('red'),cr:+$('cr').value,P0:g('p0')};
 }
 document.querySelectorAll('.opts').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{$(sg.dataset.for).value=b.dataset.v;render()}));
 function lineChart(out){
@@ -263,6 +265,7 @@ function render(){
   $('lIcmsC').classList.toggle('hide',reg==='simples'||!prod);
   $('lIss').classList.toggle('hide',reg==='simples'||prod);
   $('lCred').classList.toggle('hide',reg==='simples');
+  $('lCr').classList.toggle('hide',reg==='simples');
   const i=read();
   const out=YEARS.map(Y=>({Y,r:calc(i,Y)}));
   const cur=out[0].r, last=out[7].r, sel=out.find(o=>o.Y.y===selYear);
@@ -274,7 +277,7 @@ function render(){
     if(last.ok){
       if(i.regime==='simples')ins='No Simples Nacional o preço não muda na transição simulada. Consulte a Vanio sobre a opção pelo regime regular de IBS e CBS.';
       else if(Math.abs(dv)<0.005)ins='Até 2033 o preço ideal praticamente não muda.';
-      else ins=dv<0?'Até 2033 o preço ideal tende a cair '+pc(-dv)+', pelo aproveitamento dos créditos de IBS e CBS.':'Até 2033 o preço ideal tende a subir '+pc(dv)+' para manter a margem.';
+      else ins=dv<0?'Até 2033 o preço ideal tende a cair '+pc(-dv)+'.':'Até 2033 o preço ideal tende a subir '+pc(dv)+' para manter a margem.';
     }
     $('res').innerHTML='<div class="k">Preço de venda sugerido em 2026</div><div class="v">'+brl(cur.P)+'</div>'+
       '<dl><div><dt>Markup sobre o custo</dt><dd>'+pc(cur.P/i.C-1,0)+'</dd></div><div><dt>Impostos sobre a venda</dt><dd>'+pc(cur.t)+'</dd></div><div><dt>Lucro líquido por unidade</dt><dd>'+brl(cur.marg)+'</dd></div>'+(last.ok?'<div><dt>Preço sugerido em 2033</dt><dd>'+brl(last.P)+'</dd></div>':'')+'</dl>'+(ins?'<p class="ins">'+ins+'</p>':'');
